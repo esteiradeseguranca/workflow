@@ -27,6 +27,9 @@ jobs:
     uses: esteiradeseguranca/workflow/.github/workflows/security-scan.yml@v1
     secrets:
       token: ${{ secrets.ESTEIRA_TOKEN }}
-    # Opcional: descomente para bloquear o merge quando houver achado crítico
+    # Opcional: descomente para bloquear o merge quando houver achado
+    # aberto (ou sendo corrigido) de severidade crítica ou alta —
+    # achado liberado temporariamente ou marcado falso-positivo pelo
+    # cliente não bloqueia.
     # with:
     #   fail-on-critical: true

@@ -19,12 +19,13 @@ inputs:
       classificados como "alta" na área administrativa, ver
       app/routers/admin/checkov_classifications.py) e
       GET /v1/released-findings (achados que o cliente já marcou "liberado
-      temporariamente" no dashboard e ainda não venceram, ver
-      app/services/portal_findings.py). Opcional: sem isso (ou se a
-      consulta falhar), achado do Checkov simplesmente não conta pro
-      fail-on-critical e nenhum achado é liberado por prazo, igual ao
-      comportamento antes destas funcionalidades existirem — nunca quebra
-      o workflow por causa da nossa API estar fora do ar.
+      temporariamente" no dashboard, ainda dentro do prazo, OU
+      "falso-positivo" — ver app/services/portal_findings.py). Opcional:
+      sem isso (ou se a consulta falhar), achado do Checkov simplesmente
+      não conta pro fail-on-critical e nenhum achado é excluído por já ter
+      sido revisado, igual ao comportamento antes destas funcionalidades
+      existirem — nunca quebra o workflow por causa da nossa API estar
+      fora do ar.
     required: false
     default: ""
   token:

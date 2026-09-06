@@ -19,7 +19,10 @@
 include:
   - remote: "https://raw.githubusercontent.com/esteiradeseguranca/workflow/v1/.gitlab/security-scan.yml"
 
-# Opcional: descomente para bloquear o merge quando houver achado crítico
+# Opcional: descomente para bloquear o merge quando houver achado
+# aberto (ou sendo corrigido) de severidade crítica ou alta — achado
+# liberado temporariamente ou marcado falso-positivo pelo cliente não
+# bloqueia.
 # variables:
 #   ESTEIRA_FAIL_ON_CRITICAL: "true"
 
