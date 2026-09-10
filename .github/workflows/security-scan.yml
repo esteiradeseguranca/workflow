@@ -82,7 +82,7 @@ on:
           administrativa (Workflow → nova tag).
         type: string
         required: false
-        default: "v1"
+        default: "v1.1"
     secrets:
       token:
         description: "Token do cliente, gerado na área administrativa da Esteira de Segurança"

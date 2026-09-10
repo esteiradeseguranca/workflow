@@ -38,7 +38,7 @@ variables:
   # exige subir um bundle correspondente pela área administrativa
   # (Workflow → nova tag), mesmo princípio do "actions-ref" do lado
   # GitHub Actions (security-scan.yml).
-  ESTEIRA_WORKFLOW_REF: "v1"
+  ESTEIRA_WORKFLOW_REF: "v1.1"
   ESTEIRA_API_URL: "https://api.esteiradeseguranca.com.br"
   # Sobrescreva no `.gitlab-ci.yml` do cliente (variables: no job, ou uma
   # CI/CD variable de projeto) pra bloquear o pipeline quando houver achado
