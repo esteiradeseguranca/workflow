@@ -24,6 +24,13 @@ on:
 
 jobs:
   scan:
+    # Único acesso que este workflow precisa: ler o próprio código pra
+    # rodar os scanners localmente no runner. Nada é escrito de volta no
+    # seu repositório e nenhum outro escopo (issues, packages, etc.) é
+    # usado — declarar aqui deixa isso explícito em vez de herdar o
+    # padrão do GITHUB_TOKEN do seu repositório.
+    permissions:
+      contents: read
     uses: esteiradeseguranca/workflow/.github/workflows/security-scan.yml@v1
     secrets:
       token: ${{ secrets.ESTEIRA_TOKEN }}
