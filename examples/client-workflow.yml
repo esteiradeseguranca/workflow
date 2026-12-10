@@ -38,5 +38,5 @@ jobs:
     # aberto (ou sendo corrigido) de severidade crítica ou alta —
     # achado liberado temporariamente ou marcado falso-positivo pelo
     # cliente não bloqueia.
-    # with:
-    #   fail-on-critical: true
+    with:
+      fail-on-critical: true
