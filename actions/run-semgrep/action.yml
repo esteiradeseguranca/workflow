@@ -8,13 +8,12 @@ inputs:
     default: "results"
   config:
     description: >-
-      Config do Semgrep — padrão 'p/default' (ruleset nomeado do Semgrep
-      Registry, ampla cobertura multi-linguagem). NÃO use 'auto': ele exige
-      telemetria habilitada (`--metrics=off` falha com "Cannot create auto
-      config when metrics are off") — descoberto rodando isto de verdade,
-      não é só recomendação por precaução.
+      Config ADICIONAL do Semgrep (opcional, vazio por padrão). As regras vêm do
+      toolkit, sem consultar o Semgrep Registry. Use só se quiser somar um pacote
+      do Registry por conta própria (ex.: 'p/owasp-top-ten'), sob a licença
+      dele. NÃO use 'auto': ele exige telemetria habilitada.
     required: false
-    default: "p/default"
+    default: ""
 
 runs:
   using: "composite"

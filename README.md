@@ -63,16 +63,9 @@ Nenhuma ferramenta roda com filtro de linguagem — cada uma cobre o que a
 versão pinada dela cobre nativamente. Resumo, do mais específico (por
 linguagem) ao mais amplo (qualquer arquivo texto):
 
-- **Semgrep (SAST)** — ruleset `p/default` (registry oficial), cobrindo as
-  linguagens GA do Semgrep em 3 níveis de profundidade de análise:
-  - Cross-file: C#, Go, Java, JavaScript, Kotlin, Python, TypeScript, C/C++
-  - Cross-function: JSX, Ruby, Scala, Swift, Rust, PHP, Terraform
-  - Suporte básico: Generic, JSON
-
-  As regras customizadas próprias da Esteira de Segurança (privadas,
-  buscadas via `actions/fetch-toolkit` — ver acima) cobrem hoje **Python**,
-  **JavaScript/TypeScript** e **Java**, mais duas regras independentes de
-  linguagem (CPF/CNPJ hardcoded, CORS mal configurado).
+- **Semgrep (SAST)** — regras próprias da Esteira de Segurança e regras de
+  licença livre (MIT e Apache-2.0), entregues no toolkit (ver
+  `actions/fetch-toolkit` acima). O scan não busca regras no Semgrep Registry.
 - **Gitleaks (segredos)** — independente de linguagem: varre todo arquivo
   texto e o histórico completo do git contra um conjunto de regex/entropia.
   Não importa em que linguagem o segredo está hardcoded.
