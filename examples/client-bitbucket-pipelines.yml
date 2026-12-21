@@ -1,0 +1,64 @@
+# Exemplo de bitbucket-pipelines.yml para o repositório do CLIENTE (Bitbucket Cloud).
+#
+# Copie para `bitbucket-pipelines.yml` na raiz do repositório que você quer proteger. Se já existir um, junte o bloco
+# `definitions` e acrescente o passo `*esteira` onde quiser que o scan rode.
+#
+# Passos de setup:
+#   1. Peça seu token na área administrativa da Esteira de Segurança.
+#   2. No repositório: Repository settings → Pipelines → Settings → habilite o Pipelines.
+#   3. Em Repository settings → Pipelines → Repository variables, crie "ESTEIRA_TOKEN" com o token e marque "Secured".
+#   4. Faça um push na main ou abra um pull request — o scan roda automaticamente.
+#
+# O código-fonte do seu repositório nunca é enviado para nós: o scan roda inteiramente no seu Bitbucket Pipelines. Só o
+# resultado do scan (lista de achados) é enviado para o nosso dashboard.
+#
+# O passo usa `size: 2x` porque as ferramentas não cabem na memória padrão — ele consome o dobro dos minutos.
+#
+# Gate ligado. O pipeline só falha para as severidades que você marcar no dashboard, em Gerenciamento de scan > Quebra
+# de gate. Por padrão nenhuma está marcada, então nada é bloqueado até você escolher. Achado liberado temporariamente ou
+# marcado falso-positivo não bloqueia. Para desligar o gate, crie a variável ESTEIRA_FAIL_ON_CRITICAL com "false".
+
+definitions:
+  services:
+    docker:
+      memory: 7128
+  steps:
+    - step: &esteira
+        name: Esteira de Segurança
+        image: docker:24.0.5-cli
+        size: 2x
+        clone:
+          depth: full # histórico completo, para encontrar segredos em commits antigos
+        services:
+          - docker
+        script:
+          - apk add --no-cache bash curl jq unzip python3
+          - |
+            set -e
+            export ESTEIRA_API_URL="${ESTEIRA_API_URL:-https://api.esteiradeseguranca.com.br}"
+            export ESTEIRA_FAIL_ON_CRITICAL="${ESTEIRA_FAIL_ON_CRITICAL:-true}"
+            ref="${ESTEIRA_WORKFLOW_REF:-v1}"
+            mkdir -p .esteira-workflow
+            http_status=$(curl -sS -o /tmp/esteira-toolkit.zip -D /tmp/esteira-toolkit-headers.txt -w "%{http_code}" -m 30 \
+              -H "Authorization: Bearer ${ESTEIRA_TOKEN}" "${ESTEIRA_API_URL}/v1/toolkit?ref=${ref}")
+            if [ "$http_status" != "200" ]; then
+              echo "Erro ao buscar o toolkit (GET /v1/toolkit?ref=${ref}): HTTP ${http_status}"
+              cat /tmp/esteira-toolkit.zip
+              exit 1
+            fi
+            deprecation=$(grep -i "^x-esteira-deprecation:" /tmp/esteira-toolkit-headers.txt | sed 's/^[^:]*: *//' | tr -d '\r' || true)
+            if [ -n "$deprecation" ]; then
+              echo "AVISO: $(python3 -c "import urllib.parse, sys; print(urllib.parse.unquote(sys.argv[1]))" "$deprecation")"
+            fi
+            unzip -q -o /tmp/esteira-toolkit.zip -d .esteira-workflow
+            bash .esteira-workflow/scripts/bitbucket-entrypoint.sh
+        artifacts:
+          - src-checkout/results/**
+
+pipelines:
+  branches:
+    main:
+      - step: *esteira
+  pull-requests:
+    "**":
+      - step: *esteira
