@@ -7,8 +7,9 @@
 # Passos de setup:
 #   1. Peça seu token na área administrativa da Esteira de Segurança.
 #   2. No seu projeto GitLab: Settings → CI/CD → Variables → Add variable →
-#      key "ESTEIRA_TOKEN", value = o token recebido. Marque "Protect
-#      variable" e "Mask variable".
+#      key "ESTEIRA_TOKEN", value = o token recebido. Em Visibility, escolha
+#      "Masked", e deixe "Protect variable" desmarcado (com ele, o token não
+#      chega aos merge requests de branches comuns e o scan falha).
 #   3. Adicione este arquivo (ou o `include:` abaixo) como `.gitlab-ci.yml`.
 #   4. Faça um push ou abra um merge request — o scan roda automaticamente.
 #

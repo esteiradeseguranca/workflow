@@ -4,7 +4,7 @@
 #
 # Como o cliente usa: `include:` este arquivo no `.gitlab-ci.yml` dele — ver
 # `examples/client-gitlab-ci.yml`. Resumo: o cliente cria uma CI/CD variable
-# protegida chamada `ESTEIRA_TOKEN` (Settings → CI/CD → Variables) com o
+# mascarada (sem "Protect variable") chamada `ESTEIRA_TOKEN` (Settings → CI/CD → Variables) com o
 # token recebido na área administrativa, e inclui este template.
 #
 # Diferença de arquitetura vs. o reusable workflow do GitHub Actions: o
