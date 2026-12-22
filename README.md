@@ -157,10 +157,13 @@ repositório do **cliente**, não o nosso. Um `uses: ./actions/x` resolveria
 ### Como um cliente usa
 
 Ver [`examples/client-gitlab-ci.yml`](examples/client-gitlab-ci.yml) — em
-resumo, o cliente cria uma CI/CD variable protegida `ESTEIRA_TOKEN`
-(Settings → CI/CD → Variables) com o token recebido e adiciona um
-`include:` de ~3 linhas no `.gitlab-ci.yml` dele apontando pra
-[`.gitlab/security-scan.yml`](.gitlab/security-scan.yml).
+resumo, o cliente cria uma CI/CD variable `ESTEIRA_TOKEN`
+(Settings → CI/CD → Variables) com o token recebido, com visibilidade
+**Masked** e **sem** "Protect variable", e adiciona um `include:` de ~3
+linhas no `.gitlab-ci.yml` dele apontando pra
+[`.gitlab/security-scan.yml`](.gitlab/security-scan.yml). Uma variável
+protegida não chega aos merge requests de branches comuns, e o scan falha
+neles.
 
 ### Por que a estrutura é diferente do lado GitHub Actions
 
@@ -189,7 +192,7 @@ Actions, necessário pro Gitleaks escanear commits antigos, não só o HEAD.
 
 | Nome | Onde | Obrigatório | Descrição |
 |---|---|---|---|
-| `ESTEIRA_TOKEN` | CI/CD variable do projeto cliente (protected + masked) | sim | Token do cliente, gerado na área administrativa |
+| `ESTEIRA_TOKEN` | CI/CD variable do projeto cliente (masked, sem proteção) | sim | Token do cliente, gerado na área administrativa |
 | `ESTEIRA_API_URL` | variável do template, sobrescrevível | não | Base da API (default: produção) |
 | `ESTEIRA_FAIL_ON_CRITICAL` | variável do template, sobrescrevível | não | `"true"`/`"false"` — bloqueia o pipeline se houver achado crítico, mesma checagem best-effort do lado GitHub Actions |
 | `ESTEIRA_WORKFLOW_REF` | variável do template, sobrescrevível | não | Tag do conteúdo (scripts/regras) a buscar — só faz sentido mudar em teste |
