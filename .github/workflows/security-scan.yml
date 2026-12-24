@@ -83,6 +83,14 @@ on:
         type: string
         required: false
         default: "v1"
+      lockfiles-artifact:
+        description: >-
+          Nome do artefato, enviado por um job anterior (needs) com actions/upload-artifact, com os lockfiles que o build
+          gerou. Para repositório que não versiona o lockfile. Envie com caminhos que comecem por **/ (ex.:
+          **/package-lock.json), senão a subpasta se perde no upload.
+        type: string
+        required: false
+        default: ""
     secrets:
       token:
         description: "Token do cliente, gerado na área administrativa da Esteira de Segurança"
@@ -114,6 +122,27 @@ jobs:
         with:
           api-url: ${{ inputs.api-url }}
           token: ${{ secrets.token }}
+
+      # O scan roda em outra máquina que o build do cliente: lockfile gerado lá só chega aqui como artefato. Os dois passos
+      # só existem com `lockfiles-artifact` preenchido e nunca param o scan. Ver scripts/aplicar_lockfiles.py no toolkit.
+      - name: Baixar os lockfiles do build
+        if: inputs.lockfiles-artifact != ''
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.lockfiles-artifact }}
+          path: ${{ runner.temp }}/esteira-lockfiles
+
+      - name: Usar os lockfiles do build
+        if: inputs.lockfiles-artifact != ''
+        continue-on-error: true
+        shell: bash
+        run: |
+          if [[ -f "$ESTEIRA_WORKFLOW_DIR/scripts/aplicar_lockfiles.py" ]]; then
+            python3 -I "$ESTEIRA_WORKFLOW_DIR/scripts/aplicar_lockfiles.py" "$RUNNER_TEMP/esteira-lockfiles" .
+          else
+            echo "::warning::O toolkit em uso ainda não sabe aplicar os lockfiles do build; a análise segue sem eles."
+          fi
 
       # A PARTIR DAQUI, cada ferramenta roda com `id:` + `continue-on-error:
       # true` — a pedido do usuário: "criar contorno nas execuções das
