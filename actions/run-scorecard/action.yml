@@ -1,10 +1,9 @@
-name: "Run OpenSSF Scorecard"
+name: "OpenSSF Scorecard (removido)"
 description: >-
-  Avalia a higiene do próprio repositório (branch protection, code review
-  obrigatório, dependência pinada, SAST em uso, política de segurança
-  publicada...) via OpenSSF Scorecard. SÓ funciona pra repositório
-  hospedado no GitHub — consulta a API do GitHub, não escaneia o
-  filesystem.
+  O OpenSSF Scorecard não faz mais parte do scan. Esta ação fica, sem fazer nada,
+  porque versões anteriores do workflow ainda a referenciam, e o GitHub
+  baixa todas as ações de um job antes de rodar: sem ela, esses
+  pipelines quebrariam.
 
 inputs:
   results-dir:
@@ -26,11 +25,4 @@ runs:
   using: "composite"
   steps:
     - shell: bash
-      env:
-        RESULTS_DIR: ${{ inputs.results-dir }}
-        GITHUB_TOKEN_FOR_SCORECARD: ${{ inputs.github-token }}
-      # $ESTEIRA_WORKFLOW_DIR vem da action "Fetch Toolkit" (steps
-      # anteriores do job) — scripts/ não vive mais neste repositório
-      # público. $GITHUB_REPOSITORY já vem preenchido pelo próprio runner
-      # do GitHub Actions.
-      run: "$ESTEIRA_WORKFLOW_DIR/scripts/run-scorecard.sh"
+      run: echo "O OpenSSF Scorecard não faz mais parte do scan da Esteira de Segurança."
