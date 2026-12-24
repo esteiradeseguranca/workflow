@@ -30,9 +30,8 @@ actions/
   run-semgrep/                        # SAST
   run-gitleaks/                       # detecção de segredos
   run-trivy-fs/                       # SCA / vulnerabilidades em dependências
-  run-checkov/                        # IaC (Terraform, CloudFormation, K8s, Dockerfile...)
+  run-kics/                           # IaC (Terraform, CloudFormation, K8s, Dockerfile...)
   run-sbom/                           # gera SBOM (CycloneDX) via Syft
-  run-grype/                          # SCA "segunda opinião" — lê o SBOM que o passo acima já gerou
   run-license-compliance/             # compliance de licença — lê o mesmo SBOM, classifica copyleft forte/fraco/desconhecida
   run-eol-check/                      # linguagem/runtime/serviço fora de suporte (EOL), via endoflife.date
   check-critical/                     # falha o job se achado crítico for encontrado (fail-on-critical)
@@ -52,7 +51,7 @@ job falha com uma mensagem clara — não há um modo "degradado" possível sem
 esse conteúdo.
 
 Cada ferramenta roda no runner do cliente via imagem Docker oficial pinada
-por digest (Semgrep, Gitleaks, Trivy, Checkov, Syft) — sem instalar nada
+por digest (Semgrep, Gitleaks, Trivy, KICS, Syft) — sem instalar nada
 além do que o GitHub Actions já provê (`ubuntu-latest` tem Docker). O EOL
 check é exceção: não é um scanner de terceiro, é um módulo próprio em Python
 puro, sem dependência externa.
@@ -72,20 +71,14 @@ linguagem) ao mais amplo (qualquer arquivo texto):
 - **Trivy fs (SCA/dependências)** — detecta manifestos/lockfiles de 13
   linguagens: Ruby, Python, PHP, Node.js, .NET, Java (Maven/Gradle), Go,
   Rust, C/C++, Elixir, Dart, Swift, Julia.
-- **Grype (SCA — segunda opinião)** — mesma classe de achado do Trivy
-  (CVE em dependência), motor de detecção e banco de vulnerabilidades
-  independentes (Anchore). Não escaneia o filesystem de novo — lê o SBOM
-  que o passo de SBOM (Syft) já gerou. Requer SBOM habilitado no plano.
 - **Compliance de licença** — não é scanner de dependência, é uma
-  classificação sobre o mesmo SBOM que o Grype lê: sinaliza componente
+  classificação sobre o SBOM que o passo de SBOM gerou: sinaliza componente
   com licença copyleft forte (GPL/AGPL/SSPL), copyleft fraco (LGPL/MPL/
   EPL/CDDL) ou não reconhecida. Licença permissiva (MIT/Apache/BSD/...)
   não gera achado, de propósito. Requer SBOM habilitado no plano.
-- **Checkov (IaC)** — Terraform (AWS/GCP/Azure/OCI), CloudFormation
-  (incluindo SAM), Azure Resource Manager (ARM), Serverless Framework,
-  Helm, Kubernetes, Dockerfile — e, via checks adicionais do próprio
-  Checkov, também Ansible, Argo Workflows, Bicep, Bitbucket Pipelines,
-  CircleCI, GitHub Actions, GitLab CI, OpenAPI.
+- **KICS (IaC)** — más configurações em Terraform, CloudFormation,
+  Kubernetes, Dockerfile, GitHub Actions e outros formatos de
+  infraestrutura como código.
 - **SBOM (Syft)** — inventário de componentes em dezenas de ecossistemas;
   os mais relevantes pra código-fonte (sem imagem de container): Python,
   Java, JavaScript/Node, Ruby, Rust, PHP, Go, .NET — e mais. Não gera
@@ -118,7 +111,7 @@ não vai ganhar correção oficial.
 
 `actions/run-license-compliance/` classifica a licença de cada componente
 do SBOM (CycloneDX/Syft) que o passo de SBOM já gerou — não escaneia o
-filesystem de novo, mesma ideia do Grype. Copyleft forte (GPL/AGPL/SSPL)
+filesystem de novo. Copyleft forte (GPL/AGPL/SSPL)
 ou licença não reconhecida entram como achado de risco mais alto; copyleft
 fraco (LGPL/MPL/EPL/CDDL) como risco médio; licença permissiva (MIT/
 Apache/BSD/...) não gera achado — senão toda dependência do projeto

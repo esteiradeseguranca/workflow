@@ -21,7 +21,7 @@
 # Efeito: extrai o bundle em $RUNNER_TEMP/esteira-toolkit (GitHub
 # Actions define RUNNER_TEMP; fora dele cai pra /tmp) e exporta
 # ESTEIRA_WORKFLOW_DIR apontando pra lá via $GITHUB_ENV — mesma
-# variável que as outras actions (run-semgrep, run-checkov, ...) já
+# variável que as outras actions (run-semgrep, run-kics, ...) já
 # esperavam antes, só que agora POPULADA por download em vez de já
 # existir fisicamente no checkout do repositório.
 
