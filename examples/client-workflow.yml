@@ -40,3 +40,7 @@ jobs:
     # cliente não bloqueia.
     with:
       fail-on-critical: true
+      # Só para quem NÃO versiona o lockfile: nome do artefato que um job anterior envia com os lockfiles do build.
+      # Precisa também de "needs: <job do build>" acima. Passo a passo no tutorial do dashboard, em
+      # "Usar o lockfile gerado pelo build".
+      # lockfiles-artifact: lockfiles
