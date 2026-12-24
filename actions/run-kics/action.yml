@@ -1,8 +1,7 @@
 name: "Run KICS"
 description: >-
-  IaC — "segunda opinião" do Checkov: más configurações em Terraform,
-  CloudFormation, Kubernetes, Dockerfile, GitHub Actions etc., motor de
-  detecção independente (Checkmarx/KICS em vez de Bridgecrew/Checkov).
+  IaC (Checkmarx/KICS): más configurações em Terraform, CloudFormation,
+  Kubernetes, Dockerfile, GitHub Actions etc.
 
 inputs:
   results-dir:

@@ -153,7 +153,7 @@ jobs:
       # SEGUINTE cujo `if:` não tenha `always()` é pulado (comportamento
       # padrão do GitHub Actions: um `if:` sem `always()`/`failure()`/
       # `cancelled()` sempre inclui `&& success()` por baixo dos panos) —
-      # foi assim que Grype/Compliance de licença/EOL/Scorecard ficaram
+      # foi assim que o Compliance de licença, o EOL e outros ficaram
       # "skipped" em cadeia depois do KICS falhar, mesmo suas condições
       # não tendo nada a ver com o KICS. `continue-on-error: true` faz a
       # CONCLUSÃO do passo virar "success" mesmo com o script tendo saído
@@ -193,16 +193,8 @@ jobs:
         continue-on-error: true
         uses: esteiradeseguranca/workflow/actions/run-trivy-fs@v1
 
-      - name: Checkov (IaC)
-        id: checkov
-        if: steps.entitlements.outputs.checkov == 'true'
-        continue-on-error: true
-        uses: esteiradeseguranca/workflow/actions/run-checkov@v1
-
-      - name: KICS (IaC — segunda opinião)
-        # Escaneia o filesystem direto, sem depender de nenhum outro
-        # passo (diferente de Grype/Compliance de licença) — mesma classe
-        # de achado do Checkov acima, motor de detecção independente.
+      - name: KICS (IaC)
+        # Escaneia o filesystem direto, sem depender de nenhum outro passo.
         id: kics
         if: steps.entitlements.outputs.kics == 'true'
         continue-on-error: true
@@ -214,20 +206,10 @@ jobs:
         continue-on-error: true
         uses: esteiradeseguranca/workflow/actions/run-sbom@v1
 
-      - name: Grype (SCA — segunda opinião)
-        # DEPENDE do passo de SBOM acima já ter rodado (lê results/sbom.json
-        # gerado por ele) — por isso as duas condições, não só a de grype.
-        # Ver scripts/run-grype.sh: sem SBOM presente, o script avisa e sai
-        # sem quebrar o scan, mas exigir os dois aqui evita a chamada em vão.
-        id: grype
-        if: steps.entitlements.outputs.sbom == 'true' && steps.entitlements.outputs.grype == 'true'
-        continue-on-error: true
-        uses: esteiradeseguranca/workflow/actions/run-grype@v1
-
       - name: Compliance de licença
-        # Mesma dependência dupla do Grype acima, pelo mesmo motivo: lê
-        # results/sbom.json em vez de escanear de novo (ver
-        # scripts/run-license-compliance.sh).
+        # DEPENDE do passo de SBOM acima (lê results/sbom.json em vez de
+        # escanear de novo, ver scripts/run-license-compliance.sh) — por
+        # isso as duas condições.
         id: license_compliance
         if: steps.entitlements.outputs.sbom == 'true' && steps.entitlements.outputs.license_compliance == 'true'
         continue-on-error: true
@@ -238,18 +220,6 @@ jobs:
         if: steps.entitlements.outputs.eol_check == 'true'
         continue-on-error: true
         uses: esteiradeseguranca/workflow/actions/run-eol-check@v1
-
-      - name: OpenSSF Scorecard (higiene do repositório)
-        # SEM condicionamento a sbom (diferente de Grype/Compliance de
-        # licença acima) — consulta a API do GitHub direto, não lê
-        # nenhum resultado de outro passo (ver scripts/run-scorecard.sh).
-        # Só funciona pra repositório hospedado no GitHub — o próprio
-        # script detecta isso e sai sem quebrar o scan se não for o caso
-        # (ex.: reusable workflow chamado a partir de um mirror não-GitHub).
-        id: scorecard
-        if: steps.entitlements.outputs.scorecard == 'true'
-        continue-on-error: true
-        uses: esteiradeseguranca/workflow/actions/run-scorecard@v1
 
       - name: Coletar erros de execução das ferramentas
         # `if: always()` — precisa rodar mesmo se alguma ferramenta acima
@@ -276,7 +246,7 @@ jobs:
           STEPS_JSON: ${{ toJson(steps) }}
         run: |
           FAILED=()
-          for tool in semgrep gitleaks trivy_fs checkov kics sbom grype license_compliance eol_check scorecard; do
+          for tool in semgrep gitleaks trivy_fs kics sbom license_compliance eol_check; do
             value=$(echo "$STEPS_JSON" | jq -r --arg t "$tool" '.[$t].outcome // "not-run"')
             if [[ "$value" == "failure" ]]; then
               FAILED+=("$tool")

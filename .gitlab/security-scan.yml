@@ -25,7 +25,7 @@
 # https://docs.gitlab.com/ci/docker/docker_in_docker/. É essa combinação
 # que permite os `docker run ...` dentro de scripts/run-*.sh (as mesmas
 # imagens pinadas usadas pelo lado GitHub Actions — Semgrep, Gitleaks,
-# Trivy, Checkov, Syft) rodarem aqui também.
+# Trivy, KICS, Syft) rodarem aqui também.
 
 variables:
   DOCKER_TLS_CERTDIR: "/certs"

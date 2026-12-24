@@ -20,26 +20,17 @@ outputs:
   trivy_fs:
     description: "true/false — rodar Trivy fs (SCA/dependências)"
     value: ${{ steps.fetch.outputs.trivy_fs }}
-  checkov:
-    description: "true/false — rodar Checkov (IaC)"
-    value: ${{ steps.fetch.outputs.checkov }}
   sbom:
     description: "true/false — gerar SBOM (Syft)"
     value: ${{ steps.fetch.outputs.sbom }}
-  grype:
-    description: "true/false — rodar Grype (SCA — segunda opinião, lê o SBOM do Syft). Exige sbom também true."
-    value: ${{ steps.fetch.outputs.grype }}
   eol_check:
     description: "true/false — checar linguagens/runtimes/serviços fora de suporte (EOL) via endoflife.date"
     value: ${{ steps.fetch.outputs.eol_check }}
   license_compliance:
     description: "true/false — classificar licença de cada componente do SBOM (copyleft forte/fraco/não reconhecida). Exige sbom também true."
     value: ${{ steps.fetch.outputs.license_compliance }}
-  scorecard:
-    description: "true/false — rodar OpenSSF Scorecard (higiene do repositório: branch protection, code review, dependência pinada...). Só funciona pra repositório hospedado no GitHub."
-    value: ${{ steps.fetch.outputs.scorecard }}
   kics:
-    description: "true/false — rodar KICS (IaC — segunda opinião do Checkov, motor de detecção independente)."
+    description: "true/false — rodar KICS (IaC)."
     value: ${{ steps.fetch.outputs.kics }}
   raw:
     description: "JSON cru retornado pela API (ou o fallback da camada Básica)"
